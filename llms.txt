@@ -1,0 +1,819 @@
+# NotificationAPI
+
+> A comprehensive REST API for sending notifications across multiple channels (email, SMS, push notifications, in-app) with user preference management, scheduling capabilities, and delivery tracking.
+
+## API Information
+
+- **Version**: 1.0.0
+- **OpenAPI**: 3.0.0
+- **Base URL**: Configurable via `{{baseUrl}}`
+- **Description**: Welcome to the NotificationAPI - gradually documenting APIs with chat support for updates
+
+## Glossary
+
+- **envId**: Account or environment identifier for modifications
+- **user**: End-user recipient of notifications
+- **member**: Team members with dashboard access
+- **notification**: Notification type configured in dashboard (e.g., `new_comment_notification`)
+
+## Authentication Endpoints
+
+### Validate Client Authentication
+
+```
+GET /{clientId}/auth/validateAuthenticate
+```
+
+**Description**: Client ID & Client Secret Example
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+
+**Tags**: Authentication
+
+---
+
+### Validate User
+
+```
+GET /{clientId}/users/{userId}/validateUser
+```
+
+**Description**: Client ID and User ID Example
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+
+**Tags**: Authentication
+
+---
+
+## Sub Notifications Management
+
+### Create Sub-Notification
+
+```
+PUT /{clientId}/notifications/{notificationId}/subNotifications/{subNotificationId}
+```
+
+**Description**: Create subNotification
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `notificationId` (path, required, string): Notification identifier
+- `subNotificationId` (path, required, string): Sub-notification identifier
+- `Content-Type` (header, optional, string): `application/json`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "title": "<string>"
+}
+```
+
+**Response (200 - Success)**:
+```json
+{
+  "accountId": "24nojpnrsdc53fkslha0roov05",
+  "notificationId": "project_approval",
+  "subNotificationId": "proj_abc",
+  "title": "Project ABC"
+}
+```
+
+**Tags**: Preferences (Admin), Sub Notifications
+
+---
+
+### Delete Sub-Notification
+
+```
+DELETE /{envId}/notifications/{notificationId}/subNotifications/{subNotificationId}
+```
+
+**Description**: Delete subNotification
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+- `subNotificationId` (path, required, string): Sub-notification identifier
+
+**Responses**:
+- `204`: 204 response (Success)
+- `404`: 404 response (Not Found)
+
+**Tags**: Preferences (Admin), Sub Notifications
+
+---
+
+### Sub-Notification Options
+
+```
+OPTIONS /{envId}/notifications/{notificationId}/subNotifications/{subNotificationId}
+```
+
+**Description**: CORS options for sub-notification endpoint
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+- `subNotificationId` (path, required, string): Sub-notification identifier
+
+**Response (200)**:
+- Headers: Access-Control-Allow-Origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers
+
+**Tags**: Notifications & Templates, Undocumented, subNotifications
+
+---
+
+## User Preferences Management
+
+### Update User Preferences (Admin)
+
+```
+POST /{clientId}/user_preferences/{userId}
+```
+
+**Description**: Update User Preferences (Admin endpoint)
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+- `Content-Type` (header, optional, string): `application/json`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+[
+  {
+    "notificationId": "<string>"
+  },
+  {
+    "notificationId": "<string>",
+    "channel": "<string>",
+    "delivery": "<string>"
+  },
+  {
+    "notificationId": "<string>",
+    "subNotificationId": "<string>",
+    "channel": "<string>",
+    "delivery": "<string>"
+  }
+]
+```
+
+**Response (200 - Subscribe to Notification)**:
+```json
+{
+  "UserPreferences": [
+    {
+      "envId": "24nojpnrsdc53fkslha0roov05",
+      "userId": "USER_ID",
+      "notificationId": "invitation",
+      "channelsStates": []
+    }
+  ]
+}
+```
+
+**Tags**: Preferences (Admin)
+
+---
+
+## Notification Sending
+
+### Send a Notification
+
+```
+POST /{clientId}/sender
+```
+
+**Description**: Send a notification to a user across multiple channels
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `Content-Type` (header, optional, string): `application/json`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "notificationId": "NOTIFICATION_ID_FROM_DASHBOARD",
+  "user": {
+    "id": "END_USER_ID",
+    "number": "+15005550006",
+    "email": "END_USER_EMAIL"
+  },
+  "mergeTags": {
+    "firstName": "Sahand"
+  },
+  "templateId": "<string>",
+  "subNotificationId": "<string>",
+  "forceChannels": [
+    "WEB_PUSH",
+    "SMS"
+  ],
+  "schedule": "<string>",
+  "secondaryId": "<string>",
+  "replace": {},
+  "options": {
+    "email": {
+      "attachments": [
+        {
+          "filename": "<string>",
+          "url": "<string>"
+        }
+      ],
+      "ccAddresses": ["<string>"],
+      "fromName": "<string>",
+      "fromAddress": "<string>",
+      "bccAddresses": ["<string>"],
+      "replyToAddresses": ["<string>"]
+    },
+    "apn": {
+      "collapseId": "<string>",
+      "threadId": "<string>",
+      "badge": "<number>",
+      "sound": "<string>",
+      "expiry": "<number>",
+      "priority": "<number>",
+      "contentAvailable": "<boolean>"
+    },
+    "fcm": {
+      "android": {
+        "restrictedPackageName": "<string>",
+        "collapseKey": "<string>",
+        "priority": "high",
+        "ttl": "<number>"
+      }
+    }
+  }
+}
+```
+
+**Response (500 - Error Response)**:
+```json
+{
+  "trackingId": "7c2fdacb-9636-478d-baa5-9e135945de91",
+  "messages": []
+}
+```
+
+**Tags**: Sending
+
+---
+
+### Delete In-App Notification
+
+```
+POST /{envId}/sender/retract
+```
+
+**Description**: Delete In-App Notification from user's inbox
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `Content-Type` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "notificationId": "<string>",
+  "userId": "<string>",
+  "secondaryId": "<string>",
+  "subNotificationId": "<string>"
+}
+```
+
+**Response (200)**: Success
+
+**Tags**: Sending
+
+---
+
+### Update Scheduled Notification
+
+```
+PATCH /{clientId}/schedule/{trackingId}
+```
+
+**Description**: Update a scheduled notification
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `trackingId` (path, required, string): Tracking identifier
+- `Content-Type` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "schedule": "<string>",
+  "secondaryId": "<string>",
+  "replace": {},
+  "options": {
+    "fcm": {
+      "android": {
+        "restrictedPackageName": "<string>",
+        "collapseKey": "<string>",
+        "priority": "high",
+        "ttl": "<number>"
+      }
+    },
+    "email": {
+      "attachments": [
+        {
+          "name": "<string>",
+          "url": "<string>"
+        }
+      ],
+      "ccAddresses": ["<string>"],
+      "fromName": "<string>",
+      "fromAddress": "<string>",
+      "bccAddresses": ["<string>"],
+      "replyToAddresses": ["<string>"]
+    },
+    "apn": {
+      "collapseId": "<string>",
+      "threadId": "<string>",
+      "badge": "<number>",
+      "sound": "<string>",
+      "expiry": "<number>",
+      "priority": "<number>",
+      "contentAvailable": "<boolean>"
+    }
+  },
+  "mergeTags": {},
+  "templateId": "<string>",
+  "subNotificationId": "<string>",
+  "forceChannels": [
+    "PUSH",
+    "INAPP_WEB"
+  ],
+  "user": {
+    "id": "<string>",
+    "number": "<string>",
+    "email": "<string>"
+  }
+}
+```
+
+**Response (200)**: Success
+
+**Tags**: Sending
+
+---
+
+### Delete Scheduled Notification
+
+```
+DELETE /{clientId}/schedule/{trackingId}
+```
+
+**Description**: Delete a scheduled notification
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `trackingId` (path, required, string): Tracking identifier
+
+**Response (200)**: Success
+
+**Tags**: Sending
+
+---
+
+## User Notification Management
+
+### Get In-App Notifications
+
+```
+GET /{clientId}/users/{userId}/notifications/INAPP_WEB
+```
+
+**Description**: Get in-app notifications for a user
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "count": 20,
+  "before": "2024-04-04T19:53:23Z"
+}
+```
+
+**Response (200)**:
+```json
+{
+  "notifications": [
+    {
+      "id": "3924f8a9-2b39-4837-be5f-4e0ed0e52ba1",
+      "seen": false,
+      "title": "You have a new disputed valued at $100.",
+      "redirectURL": "https://www.notificationapi.com/abc-xyz",
+      "imageURL": "https://assets-global.website-files.com/5f5a9b2a0c682fc717d94b8c/5f66593fc2c2e1390606f2cb_chargeflow-io-stripe-logo.svg",
+      "date": "2024-04-03T21:41:20.220Z"
+    },
+    {
+      "id": "875fd131-62d0-486b-b48d-5b1beb1ed483",
+      "seen": true,
+      "title": "You have a new disputed valued at $100.",
+      "redirectURL": "https://www.notificationapi.com/abc-xyz",
+      "imageURL": "https://assets-global.website-files.com/5f5a9b2a0c682fc717d94b8c/5f66593fc2c2e1390606f2cb_chargeflow-io-stripe-logo.svg",
+      "date": "2024-04-03T20:57:37.407Z"
+    }
+  ]
+}
+```
+
+**Tags**: User, Notifications
+
+---
+
+### Patch In-App Notification
+
+```
+PATCH /{clientId}/users/{userId}/notifications/INAPP_WEB
+```
+
+**Description**: Mark notifications as read, clicked, or archived
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "trackingIds": ["<string>"],
+  "opened": "<string>",
+  "clicked": "<string>",
+  "archived": "<string>",
+  "actioned1": "<string>",
+  "actioned2": "<string>",
+  "reply": {
+    "date": "<string>",
+    "message": "<string>"
+  }
+}
+```
+
+**Response (200)**: Success
+
+**Tags**: User, Notifications
+
+---
+
+### Get Unread Count
+
+```
+GET /{clientId}/users/{userId}/unread/INAPP_WEB
+```
+
+**Description**: Get count of unread in-app notifications
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+- `Accept` (header, optional, string): `application/json`
+
+**Response (200)**:
+```json
+{
+  "count": 1
+}
+```
+
+**Tags**: User, Notifications
+
+---
+
+### Mark Notification as Read
+
+```
+PATCH /{clientId}/users/{userId}/unread/INAPP_WEB
+```
+
+**Description**: Mark specific notifications as read
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+
+**Request Body**:
+```json
+{
+  "notificationId": "TRACKING_ID"
+}
+```
+
+**Response (200)**: Success
+
+**Tags**: User, Notifications
+
+---
+
+### Unsubscribe User
+
+```
+POST /{clientId}/users/{userId}/unsubscribe
+```
+
+**Description**: Unsubscribe user from notifications or channels
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+- `token` (query, optional, string): Unsubscribe token
+  - Example: `TOKEN`
+- `channel` (query, optional, string): Channel type
+  - Example: `CHANNEL_TYPE`
+- `notificationId` (query, optional, string): Notification identifier
+  - Example: `NOTIFICATION_ID`
+- `subNotificationId` (query, optional, string): Sub-notification identifier
+  - Example: `SUB_NOTIFICATION_ID`
+
+**Response (200)**: Success
+
+**Tags**: User, Preferences
+
+---
+
+### Update User Preferences (User)
+
+```
+POST /{clientId}/users/{userId}/preferences
+```
+
+**Description**: User endpoint to manage their own notification preferences
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+- `Content-Type` (header, optional, string): `application/json`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+[
+  {
+    "channel": "<string>",
+    "notificationId": "<string>",
+    "delivery": "<string>",
+    "subNotificationId": "<string>"
+  }
+]
+```
+
+**Response (200 - Subscribe to Notification)**:
+```json
+{
+  "UserPreferences": [
+    {
+      "envId": "24nojpnrsdc53fkslha0roov05",
+      "userId": "USER_ID",
+      "notificationId": "invitation",
+      "channelsStates": []
+    }
+  ]
+}
+```
+
+**Tags**: User, Preferences
+
+---
+
+### Delete User Data
+
+```
+DELETE /{clientId}/users/{userId}
+```
+
+**Description**: Remove all user data and preferences
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `userId` (path, required, string): User identifier
+  - Example: `USER_ID`
+
+**Tags**: User, Data
+
+---
+
+## Logs and Analytics
+
+### Query Logs
+
+```
+POST /{clientId}/logs/query
+```
+
+**Description**: Search and retrieve notification delivery logs and analytics
+
+**Parameters**:
+- `clientId` (path, required, string): Client identifier
+  - Example: `CLIENT_ID`
+- `Content-Type` (header, optional, string): `application/json`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "dateRangeFilter": {
+    "startTime": "<number>",
+    "endTime": "<number>"
+  },
+  "notificationFilter": ["<string>"],
+  "channelFilter": ["<Channels>"],
+  "userFilter": ["<string>"],
+  "statusFilter": ["<string>"],
+  "trackingIds": ["<string>"],
+  "requestFilter": ["<string>"],
+  "envIdFilter": ["<string>"],
+  "customFilter": "<string>"
+}
+```
+
+**Response (200)**:
+```json
+{
+  "logs": [
+    {
+      "trackingId": "f3e3e5f3-a568-4911-ae21-667550d0ecb6",
+      "envId": "24nojpnrsdc53fkslha0roov05",
+      "status": "SUCCESS",
+      "request": {
+        "notificationId": "item_approved",
+        "mergeTags": {
+          "itemId": "testItemId",
+          "itemName": "testItemName"
+        },
+        "user": {
+          "id": "xyz-abc-123",
+          "email": "xyz@abc.com"
+        }
+      },
+      "channels": ["EMAIL", "INAPP_WEB"],
+      "channelsObj": {
+        "EMAIL": true,
+        "INAPP_WEB": true
+      }
+    }
+  ]
+}
+```
+
+**Tags**: Logs
+
+---
+
+## Template Management
+
+### Update Default Template by Channel
+
+```
+PATCH /{envId}/notifications/{notificationId}/defaulttemplate/{channel}
+```
+
+**Description**: Update default template for a specific channel
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+- `channel` (path, required, string): Channel identifier
+- `Content-Type` (header, optional, string): `application/json`
+- `Accept` (header, optional, string): `application/json`
+
+**Request Body**:
+```json
+{
+  "templateId": "<string>"
+}
+```
+
+**Response (200)**:
+```json
+{
+  "title": "Template"
+}
+```
+
+**Response (404)**: Template not found
+
+**Tags**: Notifications & Templates, Undocumented, defaulttemplate
+
+---
+
+### Default Template Options (Channel)
+
+```
+OPTIONS /{envId}/notifications/{notificationId}/defaulttemplate/{channel}
+```
+
+**Description**: CORS options for default template by channel
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+- `channel` (path, required, string): Channel identifier
+
+**Response (200)**: CORS headers
+
+**Tags**: Notifications & Templates, Undocumented, defaulttemplate
+
+---
+
+### Create Default Template
+
+```
+POST /{envId}/notifications/{notificationId}/defaulttemplate
+```
+
+**Description**: Create default template for notification
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+
+**Response (200)**: Success
+
+**Tags**: Notifications & Templates, Undocumented, defaulttemplate
+
+---
+
+### Default Template Options
+
+```
+OPTIONS /{envId}/notifications/{notificationId}/defaulttemplate
+```
+
+**Description**: CORS options for default template
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+
+**Response (200)**: CORS headers
+
+**Tags**: Notifications & Templates, Undocumented, defaulttemplate
+
+---
+
+### Template Options by Channel and ID
+
+```
+OPTIONS /{envId}/notifications/{notificationId}/templates/{channel}/{templateId}
+```
+
+**Description**: CORS options for specific template
+
+**Parameters**:
+- `envId` (path, required, string): Environment identifier
+- `notificationId` (path, required, string): Notification identifier
+- `channel` (path, required, string): Channel identifier
+- `templateId` (path, required, string): Template identifier
+
+**Response (200)**: CORS headers
+
+**Tags**: Notifications & Templates, Undocumented, templates
+
+---
+
+## Key Features
+
+- **Multi-Channel Support**: Email, SMS, push notifications (FCM/APN), and in-app messaging
+- **User Preferences**: Granular control over notification delivery per channel and type
+- **Scheduling**: Support for scheduled and recurring notifications with update/delete capabilities
+- **Templates**: Dynamic content with merge tags and template support across channels
+- **Tracking**: Comprehensive delivery tracking with unique tracking IDs and status monitoring
+- **Sub-Notifications**: Hierarchical notification categories for better organization
+- **Unsubscribe Management**: Built-in unsubscribe handling with token-based links
+- **Logs & Analytics**: Query logs with filtering by date, notification type, channel, user, and status
+- **CORS Support**: Full CORS support for web applications
